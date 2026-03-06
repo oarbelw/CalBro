@@ -38,7 +38,7 @@ struct OnboardingView: View {
                 Text("🔥")
                     .font(.system(size: 80))
 
-                Text("FuelTrack")
+                Text("CalBro")
                     .font(.system(size: 42, weight: .black, design: .rounded))
                     .foregroundColor(.white)
 

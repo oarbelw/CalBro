@@ -68,9 +68,31 @@ class AppState: ObservableObject {
     }
 
     // MARK: - Actions
-    func addEntry(_ entry: FoodEntry) {
-        todayEntries.append(entry)
-        saveTodayEntries()
+    func addEntry(_ entry: FoodEntry, to date: Date = Date()) {
+        let targetDay = Calendar.current.startOfDay(for: date)
+        let today = Calendar.current.startOfDay(for: Date())
+
+        if targetDay == today {
+            todayEntries.append(entry)
+            saveTodayEntries()
+        } else {
+            if let index = allLogs.firstIndex(where: {
+                Calendar.current.startOfDay(for: $0.date) == targetDay
+            }) {
+                allLogs[index].entries.append(entry)
+            } else {
+                var newLog = DailyLog(date: date)
+                newLog.entries.append(entry)
+                allLogs.append(newLog)
+            }
+            saveAllLogs()
+        }
+    }
+
+    private func saveAllLogs() {
+        if let encoded = try? JSONEncoder().encode(allLogs) {
+            UserDefaults.standard.set(encoded, forKey: logsKey)
+        }
     }
 
     func deleteEntry(at offsets: IndexSet) {

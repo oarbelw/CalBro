@@ -24,6 +24,10 @@ struct AddFoodView: View {
     @State private var overrideProtein: String = ""
     @State private var showManualOverride = false
 
+    // Date selection
+    @State private var selectedDate: Date = Date()
+    @State private var showDatePicker = false
+
     enum InputMode {
         case text, photo
     }
@@ -65,6 +69,11 @@ struct AddFoodView: View {
                 // Mode Selector
                 modePicker
                     .padding(.horizontal, 24)
+                    .padding(.bottom, 12)
+
+                // Date Selector
+                datePicker
+                    .padding(.horizontal, 24)
                     .padding(.bottom, 24)
 
                 ScrollView(showsIndicators: false) {
@@ -102,6 +111,60 @@ struct AddFoodView: View {
         } message: {
             Text(errorMessage ?? "Something went wrong")
         }
+    }
+
+    // MARK: - Date Picker
+    var datePicker: some View {
+        VStack(spacing: 0) {
+            Button(action: { withAnimation(.spring()) { showDatePicker.toggle() } }) {
+                HStack(spacing: 10) {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(isToday ? Color(hex: "FF6B35") : Color(hex: "4ECDC4"))
+                    Text(isToday ? "Today" : dateLabel)
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundColor(.white)
+                    Spacer()
+                    Image(systemName: showDatePicker ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 12))
+                        .foregroundColor(.white.opacity(0.4))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(Color.white.opacity(0.07))
+                .cornerRadius(12)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(
+                            isToday ? Color(hex: "FF6B35").opacity(0.3) : Color(hex: "4ECDC4").opacity(0.3),
+                            lineWidth: 1
+                        )
+                )
+            }
+
+            if showDatePicker {
+                DatePicker(
+                    "",
+                    selection: $selectedDate,
+                    in: ...Date(),
+                    displayedComponents: .date
+                )
+                .datePickerStyle(.graphical)
+                .colorScheme(.dark)
+                .tint(Color(hex: "FF6B35"))
+                .padding(.top, 8)
+            }
+        }
+    }
+
+    var isToday: Bool {
+        Calendar.current.isDateInToday(selectedDate)
+    }
+
+    var dateLabel: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEE, MMM d"
+        return formatter.string(from: selectedDate)
     }
 
     // MARK: - Mode Picker
@@ -534,7 +597,7 @@ struct AddFoodView: View {
             source: inputMode == .photo ? .photo : .text
         )
 
-        appState.addEntry(entry)
+        appState.addEntry(entry, to: selectedDate)
         dismiss()
     }
 }

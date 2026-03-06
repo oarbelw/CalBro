@@ -6,17 +6,18 @@ struct MainTabView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
+            // Use standard TabView (no swipe) so tabs are only changed via our custom bar
             TabView(selection: $selectedTab) {
                 DashboardView(showAddFood: $showAddFood)
                     .tag(0)
-
                 HistoryView()
                     .tag(1)
-
                 SettingsView()
                     .tag(2)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
+            // Disable swipe gesture so only tapping the tab bar works
+            .simultaneousGesture(DragGesture().onChanged { _ in })
 
             // Custom Tab Bar
             customTabBar
@@ -30,7 +31,7 @@ struct MainTabView: View {
     var customTabBar: some View {
         HStack(spacing: 0) {
             tabBarItem(icon: "house.fill", label: "Today", tag: 0)
-            
+
             // Center Add Button
             Button(action: { showAddFood = true }) {
                 ZStack {
@@ -41,7 +42,6 @@ struct MainTabView: View {
                         )
                         .frame(width: 58, height: 58)
                         .shadow(color: Color(hex: "FF6B35").opacity(0.5), radius: 12, y: 4)
-
                     Image(systemName: "plus")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundColor(.white)
@@ -51,8 +51,9 @@ struct MainTabView: View {
             .frame(maxWidth: .infinity)
 
             tabBarItem(icon: "chart.bar.fill", label: "History", tag: 1)
+            tabBarItem(icon: "gearshape.fill", label: "Settings", tag: 2)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 8)
         .padding(.top, 12)
         .padding(.bottom, 28)
         .background(
